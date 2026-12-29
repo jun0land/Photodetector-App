@@ -36,7 +36,7 @@ def _range_i_warning(parsed) -> None:
         return
     detail = ", ".join(f"{t['label']}: {t['range_i']}" for t in traces)
     st.warning(
-        f"⚠️ Range I 불일치 경고 — 서로 다른 값이 사용되었습니다: "
+        f"Range I 불일치 경고 — 서로 다른 값이 사용되었습니다: "
         f"{', '.join(uniq)}  ({detail})"
     )
 
@@ -441,10 +441,11 @@ def render_bulk_export(ctxs) -> None:
     """열려 있는 모든 파일 일괄 내보내기 — 성능지표 CSV 1개 + PNG/JPG 개별 다운로드 버튼 (세로 배치)."""
     if len(ctxs) < 2:
         return
-    st.caption(f"🗂 전체 {len(ctxs)}개 파일 일괄 내보내기")
+    st.divider()
+    st.markdown(f"**파일 {len(ctxs)}개 일괄 내보내기**")
 
     st.download_button(
-        "📊 성능지표 일괄 CSV",
+        "성능 지표 CSV",
         data=_bulk_report_csv(ctxs),
         file_name="photodetector_bulk_report.csv",
         mime="text/csv",
@@ -463,12 +464,12 @@ def render_bulk_export(ctxs) -> None:
 
     st.components.v1.html(
         _bulk_image_html(png_items, "png", "btn-bulk-png",
-                         f"🖼️ 일괄 PNG (투명) · {len(png_items)}개"),
+                         f"PNG (투명 배경) {len(png_items)}개"),
         height=46,
     )
     st.components.v1.html(
         _bulk_image_html(jpg_items, "jpeg", "btn-bulk-jpg",
-                         f"📷 일괄 JPG (흰 배경) · {len(jpg_items)}개"),
+                         f"JPG (흰 배경) {len(jpg_items)}개"),
         height=46,
     )
     st.caption("이미지는 파일마다 개별 저장됩니다. 브라우저가 다중 다운로드를 물으면 허용하세요.")
@@ -796,7 +797,7 @@ def render(ctx) -> None:
 
 
 def render_metrics(ctx) -> None:
-    """[성능 지표] 익스팬더 — 입력 + 표. 내보내기 버튼은 좌측 [내보내기] 탭으로 옮겼다."""
+    """[성능 지표] 익스팬더 — 입력 + 표. 내보내기 버튼은 [내보내기] 탭에 있다."""
     _metrics_inputs(ctx)
     st.markdown("---")
     _metrics_table(ctx)
@@ -812,9 +813,7 @@ def render_export(ctx) -> None:
     stem = _stem(ctx.fid)
     rows, *_ = _compute_metrics(ctx)
 
-    st.caption("현재 파일 하나를 내보냅니다. 여러 파일 한 번에는 우측 일괄 내보내기.")
-
-    st.markdown("**데이터**")
+    st.markdown("**현재 파일 내보내기**")
     # ⚠️ 엑셀을 만들기 **전에** 읽어야 같은 run 에 반영된다.
     ctx.settings["export_abs"] = st.checkbox(
         "전류를 절댓값 |I| 로 내보내기",
@@ -830,7 +829,7 @@ def render_export(ctx) -> None:
         xlsx = None
         st.error(f"엑셀 생성 실패: {type(e).__name__}: {e}")
     st.download_button(
-        "📗 엑셀 (.xlsx) — Origin 편집용",
+        "엑셀 (.xlsx, Origin 편집용)",
         data=xlsx or b"",
         file_name=f"{stem}.xlsx",
         mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
@@ -841,7 +840,7 @@ def render_export(ctx) -> None:
              "트레이스마다 V/I 열 쌍이라 Origin 에서 X/Y 로 바로 지정할 수 있습니다.",
     )
     st.download_button(
-        "📊 요약 · 지표 CSV",
+        "요약 · 지표 CSV",
         data=_report_csv(ctx, rows),
         file_name=f"{stem}_report.csv",
         mime="text/csv",
@@ -849,7 +848,6 @@ def render_export(ctx) -> None:
         key=state.wkey("export", "csv", fid=ctx.fid),
     )
 
-    st.markdown("**이미지 (10×8 in · 300 dpi 상당)**")
     try:
         png_json = _fig_json(ctx, transparent=True)
         jpg_json = _fig_json(ctx, transparent=False)
@@ -857,9 +855,9 @@ def render_export(ctx) -> None:
         st.error(f"이미지 준비 실패: {type(e).__name__}")
         return
     st.components.v1.html(
-        _image_button_html(png_json, "png", "btn-png", "🖼️ PNG (투명 배경)", stem), height=44)
+        _image_button_html(png_json, "png", "btn-png", "PNG (투명 배경)", stem), height=44)
     st.components.v1.html(
-        _image_button_html(jpg_json, "jpeg", "btn-jpg", "📷 JPG (흰 배경)", stem), height=44)
+        _image_button_html(jpg_json, "jpeg", "btn-jpg", "JPG (흰 배경)", stem), height=44)
 
     w_in = float(ctx.settings["geom"]["page_w_in"])
     h_in = float(ctx.settings["geom"]["page_h_in"])

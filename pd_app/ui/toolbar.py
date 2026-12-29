@@ -34,8 +34,7 @@ def rich_input(label: str, value: str, key: str, placeholder: str = "") -> str:
 
 def render(ctx) -> None:
     """편집 패널 최상단에 고정 표시되는 마크업 문법 요약 안내 가이드."""
-    st.info(
-        "💡 **마크업 퀵 서식**: 위첨자 `^{x}` · 아래첨자 `_{x}` · "
-        "굵게 `**x**` · 기울임 `*x*` · 색상 `{#Hex코드|x}`",
-        icon="ℹ️"
+    st.caption(
+        "위첨자 `^{x}` · 아래첨자 `_{x}` · 굵게 `**x**` · 기울임 `*x*` · "
+        "색상 `{#Hex코드|x}`"
     )

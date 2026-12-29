@@ -112,7 +112,7 @@ def render(ctx) -> None:
         s["presets"][name] = copy.deepcopy(preset)
         st.success(f"`{name}` 프리셋을 앱에 저장했습니다. (영구 보관은 '파일로 내보내기')")
     c2.download_button(
-        "💾 파일로 내보내기",
+        "파일로 내보내기",
         data=presets.to_bytes(preset),
         file_name=_safe_filename(name),
         mime="application/json",

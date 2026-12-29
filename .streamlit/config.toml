@@ -5,3 +5,8 @@
 #   liquid_bg.png 8.9MB -> base64 인라인 11.87MB  ==>  static/liquid_bg.jpg 117KB, 인라인 0B
 # V17(minCachedMessageSize=10000) 상 인라인 CSS 는 첫 로드만 문제이나, 첫 로드가 곧 체감 속도다.
 enableStaticServing = true
+
+[theme]
+base = "light"
+primaryColor = "#ed542b"
+textColor = "#1a1a1a"

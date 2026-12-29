@@ -25,14 +25,14 @@ def _color_name_of(hex_color):
     return next((k for k, v in constants.ORIGIN_COLORS.items() if v.upper() == h), _CUSTOM)
 
 
-@st.dialog("🎨 색상 및 투명도 설정")
+@st.dialog("색상과 투명도")
 def _color_dialog(ctx, tk, safe):
     """팝업 꺼짐 및 Hex 튕김 버그를 완벽 우회한 대시보드 제어 모달."""
     fid = ctx.fid
     tr = ctx.settings["traces"][tk]
     current_color = tr.get("color", "#000000")
 
-    st.markdown("**1. Origin 24색 팔레트 (8×3 배열)**")
+    st.markdown("**Origin 24색 팔레트**")
     
     colors = list(constants.ORIGIN_COLORS.items())
     for row in range(0, 24, 8):
@@ -65,7 +65,7 @@ def _color_dialog(ctx, tk, safe):
                         f"</style>"
                     )
 
-    st.markdown("<br>**2. 커스텀 색상 및 투명도 조절**", unsafe_allow_html=True)
+    st.markdown("<br>**직접 지정**", unsafe_allow_html=True)
     c_preview, c_hex, c_trans = st.columns([1.2, 2, 2], vertical_alignment="bottom")
     
     with c_preview:
@@ -92,7 +92,7 @@ def _color_dialog(ctx, tk, safe):
             temp_color = "#" + temp_color.lstrip("#")
             
     with c_trans:
-        # 💡 [수정] 투명도 데이터가 없을 때의 기본값을 0에서 40으로 수정했습니다.
+        # [수정] 투명도 데이터가 없을 때의 기본값을 0에서 40으로 수정했습니다.
         temp_trans = st.number_input(
             "투명도 (%)", min_value=0, max_value=100, 
             value=int(float(tr.get("transparency", 40))), 
@@ -100,7 +100,7 @@ def _color_dialog(ctx, tk, safe):
         )
 
     st.markdown("<br>", unsafe_allow_html=True)
-    if st.button("✅ 설정 적용", type="primary", use_container_width=True, key=f"apply_{safe}"):
+    if st.button("적용", type="primary", use_container_width=True, key=f"apply_{safe}"):
         if re.match(r"^#[0-9A-Fa-f]{6}$", temp_color):
             tr["color"] = temp_color
         tr["transparency"] = temp_trans
@@ -111,7 +111,7 @@ def _color_control(ctx, tk, tr, col):
     """색상 컬럼: 메인 편집 창 리스트에 렌더링되는 정사각형 트리거 위젯."""
     safe = _SAFE.sub("_", tk)
     cur_name = _color_name_of(tr["color"])
-    # 💡 [수정] 메인 리스트 스와치 렌더링 시에도 기본 투명도를 40%로 반영합니다.
+    # [수정] 메인 리스트 스와치 렌더링 시에도 기본 투명도를 40%로 반영합니다.
     trans_pct = int(float(tr.get("transparency", 40)))
     trans_text = f" (투명도 {trans_pct}%)" if trans_pct > 0 else ""
     opacity_val = 1.0 - (trans_pct / 100.0)

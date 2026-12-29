@@ -54,7 +54,7 @@ def _fonts(ctx):
     style = ctx.settings["style"]
     fid = ctx.fid
 
-    # 👇 기존의 꼬인 인덱스 추적을 초기화하고, constants.py의 기본값(Myriad Pro)을 강제로 추적하도록 수정
+    # 기존의 꼬인 인덱스 추적을 초기화하고, constants.py의 기본값(Myriad Pro)을 강제로 추적하도록 수정
     fam = style.get("font_family", "Myriad Pro")
     
     # 만약 기존 캐시나 세션에 Arial이 남아있어 Myriad Pro로 강제 전환하고 싶다면 아래 주석 처리를 해제하세요
@@ -156,11 +156,10 @@ def _postproc(ctx) -> None:
     p = ctx.settings.setdefault(
         "postproc", copy.deepcopy(constants.DEFAULTS["postproc"]))
 
-    st.info("아래 항목은 **그래프 표시 전용**입니다. 성능지표(R·D\\*)는 어떤 설정이든 "
-            "항상 원본(raw)으로 계산됩니다.", icon="ℹ️")
+    st.caption("그래프 표시에만 적용됩니다. 성능 지표(R·D\\*)는 항상 원본으로 계산합니다.")
 
     _dark_offset(ctx)
-    st.markdown("---")
+    st.divider()
 
     # --- 이어붙이기 ---
     labels = [t["label"] for t in ctx.parsed["traces"]]
@@ -196,14 +195,14 @@ def _postproc(ctx) -> None:
                  "섭니다.** (광 트레이스가 쪼개져 있으면 0V 광전류를 지우지 않도록 "
                  "평행이동으로 대체합니다.)\n\n"
                  "**평행이동** — 조각 전체를 옮겨 단차만 없앱니다. 모양은 보존되지만 "
-                 "⚠️ **0 교차점도 같이 밀려 골짜기가 옆으로 이동**합니다.\n\n"
+                 "**0 교차점도 같이 밀려 골짜기가 옆으로 이동**합니다.\n\n"
                  "**테이퍼** — 이동량을 접합부에서만 100%, 반경 밖에서 0 으로 줄입니다. "
                  "골짜기는 제자리지만 반경이 좁으면 급하게 꺾입니다.\n\n"
                  "**블렌드** — 평행이동 후 접합부를 공통 직선으로 섞어 기울기까지 "
                  "잇습니다. 가장 매끄럽지만 **그 구간은 합성값**이고 골짜기도 밀립니다.",
         )
         if p["stitch_mode"] in ("shift", "blend"):
-            st.caption("⚠️ 이 방식은 조각을 통째로 옮기므로 0 교차점(골짜기)도 함께 "
+            st.caption("이 방식은 조각을 통째로 옮기므로 0 교차점(골짜기)도 함께 "
                        "이동합니다. 골짜기를 0V 에 두려면 **영점 정렬**을 쓰세요.")
 
         if p["stitch_mode"] == "smooth":
@@ -230,8 +229,7 @@ def _postproc(ctx) -> None:
             if inw:
                 where = ", ".join(f"{lb} {v:+.3f}V" for lb, v in inw[:4])
                 st.warning(f"구간 안에 0 교차점이 있습니다 ({where}). 다시 그리면 "
-                           "**골짜기 위치가 옮겨갑니다** — 구간을 좁히면 원래 자리에 남습니다.",
-                           icon="⚠️")
+                           "**골짜기 위치가 옮겨갑니다** — 구간을 좁히면 원래 자리에 남습니다.")
 
         if p["stitch_mode"] in ("taper", "blend"):
             p["stitch_span"] = st.number_input(
@@ -251,9 +249,9 @@ def _postproc(ctx) -> None:
                     f"접합부에 더해지는 기울기 = 데이터 자체의 **{r * 100:.0f}%** → {verdict}")
         if p["stitch_mode"] == "blend":
             st.warning(f"접합부 ±{p.get('stitch_span', 0.5):g}V 구간은 **합성값**입니다. "
-                       "원본은 엑셀 `Raw` 시트에 그대로 남습니다.", icon="⚠️")
+                       "원본은 엑셀 `Raw` 시트에 그대로 남습니다.")
 
-    st.markdown("---")
+    st.divider()
 
     # --- 스무딩 ---
     methods = list(postproc.SMOOTH_METHODS)
@@ -306,7 +304,7 @@ def _postproc(ctx) -> None:
             st.caption(f"트레이스당 최대 {segs}개 구간으로 나눠 평활합니다 "
                        "(3점 미만 구간은 원본 유지).")
 
-    st.markdown("---")
+    st.divider()
     st.caption(f"현재 후처리: **{postproc.describe(ctx.settings)}**")
     st.caption("엑셀 내보내기는 `Raw`(원본) · `Processed`(후처리 적용) · `Plot`(그래프 그대로) "
                "시트로 나뉘어 저장됩니다.")
