@@ -24,7 +24,7 @@ from pd_app.ui import (
 
 @st.dialog("사용 설명서", width="large")
 def show_manual() -> None:
-    """사용 설명서 (우하단 ? 단추)."""
+    """사용 설명서."""
     st.markdown("""
     ### 1. 기본 사용 흐름
     1. 오른쪽 위 [파일 추가]를 눌러 Keithley 결과 파일(`.xls`, `.xlsx`)을 업로드합니다.
@@ -92,15 +92,18 @@ def show_manual() -> None:
 
 
 def _header() -> None:
-    """머리글 한 줄: 로고·이름, 오른쪽에 파일 추가. 사용 설명서는 우하단 ? 단추."""
+    """머리글 한 줄: 로고·이름, 오른쪽에 사용 설명서와 파일 추가."""
     if "uploader_key" not in st.session_state:
         st.session_state["uploader_key"] = 0
 
-    c_title, c_upload = st.columns([8, 1.4], vertical_alignment="center")
+    c_title, c_help, c_upload = st.columns([6.6, 1.4, 1.4], vertical_alignment="center")
     with c_title:
         logo = theme.logo_url()
         img = f"<img src='{logo}' alt=''/>" if logo else ""
         st.html(f"<div class='app-head'>{img}<b>Photodetector I-V Studio</b></div>")
+    with c_help:
+        if st.button("사용 설명서", key="pd_help_btn", use_container_width=True):
+            show_manual()
     with c_upload:
         with st.container(key="pd_upload"):
             with st.popover("파일 추가", use_container_width=True):
@@ -111,9 +114,6 @@ def _header() -> None:
                     key=f"pd_file_uploader_{st.session_state['uploader_key']}",
                 )
 
-    with st.container(key="pd_help"):
-        if st.button("?", key="pd_help_btn", help="사용 설명서"):
-            show_manual()
     _ingest(uploaded)
 
 

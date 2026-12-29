@@ -4,7 +4,8 @@
 호출하지 말고 클래스 훅만 요청할 것.
 
 - 폰트는 base64 로 인라인하지 않고 `static/` 정적 서빙을 쓴다 (PLAN §7).
-- 화면은 흰 바탕에 얇은 회색 선과 강조색 하나만 쓴다. 배경 사진·유리 효과·상자는 없다.
+- 화면은 흰 바탕에 얇은 회색 선과 강조색 하나만 쓴다. 배경 사진은 머리글 뒤에만 옅게 깔고, 유리 효과와
+  상자는 쓰지 않는다.
 
 `install()` 은 멱등하므로 app.py(WP9)와 layout 양쪽에서 불려도 안전하다.
 """
@@ -67,6 +68,19 @@ for _wght, _name in _PRETENDARD_WEIGHTS.items():
         )
 _FONT_FACES = "\n".join(_font_faces)
 
+
+def _header_bg() -> str:
+    """머리글 배경의 CSS url(). liquid_bg.jpg 를 잘라 줄인 약 10KB 사본을 인라인한다
+    (Streamlit Cloud 의 정적 서빙이 jpg 에 500 을 준 적이 있어 URL 로 두지 않는다)."""
+    f = APP_DIR / "static" / "header_bg.jpg"
+    if not f.exists():
+        return "linear-gradient(#fdf0ec, #ffffff)"
+    return "url(data:image/jpeg;base64," + base64.b64encode(f.read_bytes()).decode() + ")"
+
+
+_HEADER_BG = _header_bg()
+
+
 @lru_cache(maxsize=1)
 def logo_url() -> str | None:
     """헤더 로고(data URL). 에셋이 없으면 None (레이아웃이 로고를 생략한다).
@@ -92,13 +106,18 @@ html, body, [class*="css"], .stApp, button, input, textarea, select {{
 
 /* 색은 흰 바탕 + 회색 선 + 강조색 하나. 상자 대신 여백과 얇은 선으로 구획한다.
    (Raman Mapping Studio · FETs Studio 와 같은 규칙) */
-.stApp {{ background: #ffffff; color: #1a1a1a; }}
+/* 배경: 위쪽 머리글 뒤에만 옅게 깔고 아래로 갈수록 흰색이 된다 */
+.stApp {{
+    background:
+        linear-gradient(180deg, rgba(255,255,255,0.42) 0, rgba(255,255,255,0.72) 90px, #ffffff 180px),
+        {_HEADER_BG} top center / 100% 180px no-repeat, #ffffff; color: #1a1a1a;
+}}
 [data-testid="stHeader"], [data-testid="stToolbar"] {{ background: transparent !important; }}
 
 .main .block-container, [data-testid="stAppViewContainer"] .block-container {{
     max-width: 1560px !important;
     margin: 0 auto;
-    padding: 2.4rem 4.6rem 2rem 2.5rem !important;   /* 오른쪽은 ? 단추 자리 */
+    padding: 2.4rem 2.5rem 2rem !important;
 }}
 [data-testid="stAppViewContainer"] [data-testid="stVerticalBlock"] {{ gap: 0.5rem; }}
 
@@ -137,15 +156,14 @@ html, body, [class*="css"], .stApp, button, input, textarea, select {{
 [data-testid="stExpander"] summary {{ padding: 0.7rem 0; font-weight: 600; background: transparent; }}
 [data-testid="stExpanderDetails"] {{ padding: 0 0 1rem; }}
 
-/* 사용 설명서: 오른쪽 아래 작은 ? 단추 */
-.st-key-pd_help {{ position: fixed; right: 18px; bottom: 64px; z-index: 999; width: 36px !important; }}
-.st-key-pd_help button {{
-    width: 36px; height: 36px; min-height: 36px; padding: 0; border-radius: 50%;
-    background: #fff; color: #7a716c; border: 1px solid #ddd6d2; font-weight: 700;
-}}
+/* 사용 설명서 단추 */
+.st-key-pd_help_btn button {{ background: #fdece6; color: #c53a17; border: 1px solid #f9d3c6; font-weight: 600; white-space: nowrap; }}
 
 /* 버튼 */
 .stButton > button:hover, .stDownloadButton > button:hover {{ border-color: {ACCENT}; color: {ACCENT}; }}
+.stButton > button[kind="primary"], .stDownloadButton > button[kind="primary"] {{
+    background: linear-gradient(135deg, {ACCENT}, #f68b21); border: 0; color: #fff;
+}}
 .stButton > button[kind="primary"]:hover, .stDownloadButton > button[kind="primary"]:hover {{ color: #fff; }}
 
 /* 마크업 안내문: 작고 흐린 회색으로 조용하게 */
