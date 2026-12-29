@@ -3,7 +3,7 @@
 **모든 CSS 는 이 파일 단독 소유** (PLAN §6). 다른 WP 는 `st.markdown("<style>")` 를
 호출하지 말고 클래스 훅만 요청할 것.
 
-- 로고·폰트는 base64 로 인라인하지 않고 `static/` 정적 서빙을 쓴다 (PLAN §7).
+- 폰트는 base64 로 인라인하지 않고 `static/` 정적 서빙을 쓴다 (PLAN §7).
 - 화면은 흰 바탕에 얇은 회색 선과 강조색 하나만 쓴다. 배경 사진·유리 효과·상자는 없다.
 
 `install()` 은 멱등하므로 app.py(WP9)와 layout 양쪽에서 불려도 안전하다.
@@ -11,7 +11,9 @@
 
 from __future__ import annotations
 
+import base64
 import hashlib
+from functools import lru_cache
 from pathlib import Path
 
 import streamlit as st
@@ -22,9 +24,8 @@ APP_DIR = Path(__file__).resolve().parent.parent
 
 # Streamlit 정적 서빙 경로 (앱 루트 기준 상대 URL). base64 인라인 금지.
 _STATIC = "app/static"
-_LOGO_URL = f"{_STATIC}/logo.png"
 
-_HAS_LOGO = (APP_DIR / "static" / "logo.png").exists()
+_LOGO_FILE = APP_DIR / "static" / "logo.png"
 
 # 번들 폰트: CDN(@import) 의존을 끊고 static/fonts/ 에서 직접 서빙한다. 오프라인·배포
 # 환경 어디서든 동일하게 렌더된다. Myriad Pro 는 OTF 원본, Pretendard 는 웹 최적 woff2.
@@ -66,9 +67,16 @@ for _wght, _name in _PRETENDARD_WEIGHTS.items():
         )
 _FONT_FACES = "\n".join(_font_faces)
 
+@lru_cache(maxsize=1)
 def logo_url() -> str | None:
-    """헤더 로고 URL. 에셋이 없으면 None (레이아웃이 로고를 생략한다)."""
-    return _LOGO_URL if _HAS_LOGO else None
+    """헤더 로고(data URL). 에셋이 없으면 None (레이아웃이 로고를 생략한다).
+
+    로고만은 인라인한다. 5KB 라 부담이 없고, Streamlit Cloud 의 정적 서빙이
+    png/jpg/woff2 에 500 을 돌려주는 경우가 있었다 (2026-12-29 배포본에서 확인).
+    """
+    if not _LOGO_FILE.exists():
+        return None
+    return "data:image/png;base64," + base64.b64encode(_LOGO_FILE.read_bytes()).decode()
 
 
 # ===========================================================================
